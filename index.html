@@ -296,6 +296,8 @@ function pickBgm(v){
   return pool.length?pool[Math.floor(Math.random()*pool.length)]:v[0];
 }
 const VOLC_BGM=['volcano','volcano2'];
+const PLAZA_BGM=['tactics','rebel'];
+const CAVE_BGM=['cave','rebel'];
 const TRACKS=[
  {k:'tutorial',n:'小さな冒険者〜V.K',u:'チュートリアル / ジニーのテーマ',g:'新曲'},
  {k:'title',n:'新緑の進軍、鋼の戦意',u:'タイトル',c:'『弾幕のメガリス』のタイトル曲をアレンジした一曲です。\n続編のタイトル曲として、新しい曲を作ろうかと悩みました。\nけれど、シリーズの原点となる曲なので、あらためて採用しました。',g:'メガリスシリーズのアレンジ'},
@@ -1131,7 +1133,7 @@ function chooseFirst(){
 async function stageNiko(){
   await say([['','町の広場に着いた。聖堂の前には、反乱軍が見張りを立てている。']]);
   await fight({
-    name:'第2章 町の広場',lv:1,bgm:'tactics',map:mapRows.p1,theme:TH_PLAZA,hint:'術士は遠くから攻撃してくる。盾兵は硬いので、わざで攻めよう。仲間のおこボンもタップして動かせるよ。',
+    name:'第2章 町の広場',lv:1,bgm:PLAZA_BGM,map:mapRows.p1,theme:TH_PLAZA,hint:'術士は遠くから攻撃してくる。盾兵は硬いので、わざで攻めよう。仲間のおこボンもタップして動かせるよ。',
     units:()=>{const g=mkGinny(false);g.x=4;g.y=7;return [g,...allies(),mkEnemy('e1','grunt',2,1),mkEnemy('e2','grunt',6,1),mkEnemy('e3','mage',4,0),mkEnemy('e4','shield',3,2),mkEnemy('e5','scout',7,3)]},
     intro:[['ジニー','広場に人影が……反乱軍だ！']]
   });
@@ -1146,7 +1148,7 @@ async function stageNiko(){
 async function stageHyoe(){
   await say([['','岩山の洞窟に着いた。奥から、かすかな震え声が聞こえる。']]);
   await fight({
-    name:'第2章 岩山の洞窟',lv:1,bgm:'cave',map:mapRows.c1,theme:TH_CAVE,hint:'洞窟は狭い。弓手は遠くから狙ってくるので、先に倒そう。',
+    name:'第2章 岩山の洞窟',lv:1,bgm:CAVE_BGM,map:mapRows.c1,theme:TH_CAVE,hint:'洞窟は狭い。弓手は遠くから狙ってくるので、先に倒そう。',
     units:()=>{const g=mkGinny(false);g.x=2;g.y=8;return [g,...allies(),mkEnemy('e1','archer',1,1),mkEnemy('e2','archer',3,1),mkEnemy('e3','grunt',2,3),mkEnemy('e4','shield',2,0),mkEnemy('e5','scout',0,3)]},
     intro:[['ジニー','暗い……気をつけて進もう。']]
   });
