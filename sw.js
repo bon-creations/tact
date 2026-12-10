@@ -1,8 +1,8 @@
 /* 戦略のメガリス: オフライン用 Service Worker */
-const VER='tact-v4';
+const VER='tact-v5';
 const CORE=['./','index.html','manifest-oko.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VER).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tact-')&&k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 async function rangeResp(req,res){
   const h=req.headers.get('range');if(!h||!res||res.status!==200)return res;
   const m=/bytes=(\d*)-(\d*)/.exec(h);if(!m)return res;
