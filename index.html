@@ -1052,7 +1052,7 @@ async function runGame(from=0){
   /* stage 1a */
   if(from<=1){setProg(1);
   await fight({
-    name:'第1章 火山の麓・砦の門',bgm:VOLC_BGM,map:mapRows.s1a,theme:TH_VOLC,hint:'ここからは、ジニーひとり。わざで敵を倒し、いやしの水で自分を回復しながら進もう。',
+    name:'第1章 火山の麓・砦の門',bgm:'volcano2',map:mapRows.s1a,theme:TH_VOLC,hint:'ここからは、ジニーひとり。わざで敵を倒し、いやしの水で自分を回復しながら進もう。',
     units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,mkEnemy('e1','grunt',1,1),mkEnemy('e2','grunt',5,1),mkEnemy('e3','archer',3,0)]},
     intro:[['ジニー','砦はこの先……。いこう！']]
   });
@@ -1061,7 +1061,7 @@ async function runGame(from=0){
   /* stage 1c */
   if(from<=2){setProg(2);
   await fight({
-    name:'第1章 火山の麓・溶岩の道',bgm:VOLC_BGM,map:mapRows.s1c,theme:TH_VOLC,hint:'赤く光るマスは溶岩。通れないけど、敵の矢は飛んでくる。疾兵は足が速いので気をつけて。',
+    name:'第1章 火山の麓・溶岩の道',bgm:'volcano2',map:mapRows.s1c,theme:TH_VOLC,hint:'赤く光るマスは溶岩。通れないけど、敵の矢は飛んでくる。疾兵は足が速いので気をつけて。',
     units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,mkEnemy('e1','grunt',1,1),mkEnemy('e2','scout',5,1),mkEnemy('e3','archer',3,0),mkEnemy('e4','grunt',3,2)]},
     intro:[['ジニー','道の両側が溶岩だ……足元に気をつけて進もう。']]
   });
@@ -1070,7 +1070,7 @@ async function runGame(from=0){
   /* stage 1d */
   if(from<=3){setProg(3);
   await fight({
-    name:'第1章 火山の麓・見張り台',bgm:VOLC_BGM,map:mapRows.s1d,theme:TH_VOLC,hint:'癒し手は先に倒すと楽になる。術士の攻撃には気をつけよう。',
+    name:'第1章 火山の麓・見張り台',bgm:'volcano2',map:mapRows.s1d,theme:TH_VOLC,hint:'癒し手は先に倒すと楽になる。術士の攻撃には気をつけよう。',
     units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,mkEnemy('e1','shield',2,1),mkEnemy('e2','mage',4,0),mkEnemy('e3','archer',5,2),mkEnemy('e4','medic',3,0),mkEnemy('e5','grunt',1,2)]},
     intro:[['ジニー','ここを抜ければ、砦の牢はもうすぐ！']]
   });
@@ -1095,7 +1095,7 @@ async function runGame(from=0){
     ['おこボン','知らないわよ。気づいたらバラバラになってて……ほかのみんなも、きっと近くにいるはず。'],
   ]);
   await fight({
-    name:'第1章 火山の麓・サルゴン',bgm:VOLC_BGM,map:mapRows.s1e,theme:TH_VOLC,hint:'サルゴンは力が強い。炎の技で攻めてくるので、おこボンと協力して戦おう。',
+    name:'第1章 火山の麓・サルゴン',bgm:'volcano',map:mapRows.s1e,theme:TH_VOLC,hint:'サルゴンは力が強い。炎の技で攻めてくるので、おこボンと協力して戦おう。',
     units:()=>{const g=mkGinny(false);g.x=3;g.y=6;
       return [g,...allies(),mkEnemy('e1','salgon',3,1)]},
     intro:[
@@ -1166,7 +1166,7 @@ function chooseFirst(){
 async function stageNiko(){
   await say([['','町の広場に着いた。聖堂の前には、反乱軍が見張りを立てている。']]);
   await fight({
-    name:'第2章 町の広場',lv:1,bgm:PLAZA_BGM,map:mapRows.p1,theme:TH_PLAZA,hint:'術士は遠くから攻撃してくる。盾兵は硬いので、わざで攻めよう。仲間のおこボンもタップして動かせるよ。',
+    name:'第2章 町の広場',lv:1,bgm:'tamasai',map:mapRows.p1,theme:TH_PLAZA,hint:'術士は遠くから攻撃してくる。盾兵は硬いので、わざで攻めよう。仲間のおこボンもタップして動かせるよ。',
     units:()=>{const g=mkGinny(false);g.x=4;g.y=7;return [g,...allies(),mkEnemy('e1','grunt',2,1),mkEnemy('e2','grunt',6,1),mkEnemy('e3','mage',4,0),mkEnemy('e4','shield',3,2),mkEnemy('e5','scout',7,3)]},
     intro:[['ジニー','広場に人影が……反乱軍だ！']]
   });
@@ -1180,7 +1180,7 @@ async function stageNiko(){
 }
 async function stageIsis(){
   await fight({
-    name:'第2章 大聖堂',lv:1,bgm:'togabito',map:mapRows.p3,theme:TH_STONE,hint:'イシスは遠くから歌の術で攻めてくる。距離をつめて、にこボンの歌も使おう。',
+    name:'第2章 大聖堂',lv:1,bgm:'rebel',map:mapRows.p3,theme:TH_STONE,hint:'イシスは遠くから歌の術で攻めてくる。距離をつめて、にこボンの歌も使おう。',
     units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,...allies(),mkEnemy('e1','isis',3,0)]},
     intro:[
       ['イシス','……あら。やっぱり、来てくれたのね。ジニー。それに、にこボン。'],
@@ -1204,7 +1204,7 @@ async function stageIsis(){
 async function stageHyoe(){
   await say([['','岩山の洞窟に着いた。奥から、かすかな震え声が聞こえる。']]);
   await fight({
-    name:'第2章 岩山の洞窟',lv:1,bgm:CAVE_BGM,map:mapRows.c1,theme:TH_CAVE,hint:'洞窟は狭い。弓手は遠くから狙ってくるので、先に倒そう。',
+    name:'第2章 岩山の洞窟',lv:1,bgm:'cave',map:mapRows.c1,theme:TH_CAVE,hint:'洞窟は狭い。弓手は遠くから狙ってくるので、先に倒そう。',
     units:()=>{const g=mkGinny(false);g.x=2;g.y=8;return [g,...allies(),mkEnemy('e1','archer',1,1),mkEnemy('e2','archer',3,1),mkEnemy('e3','grunt',2,3),mkEnemy('e4','shield',2,0),mkEnemy('e5','scout',0,3)]},
     intro:[['ジニー','暗い……気をつけて進もう。']]
   });
