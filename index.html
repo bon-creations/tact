@@ -418,6 +418,18 @@ const HYOE_SKILLS=[ // 【提案】ひょえボン=回復役(石属性のまま�
  {n:'みんなでかくれんぼ',t:'buff',tg:'allyAll',stat:'def',m:1.4,r:4,c:6,el:'石',d:'味方全体の防御力を上昇'},
  {n:'あったか だっこ',t:'heal',tg:'allyAll',k:1.8,add:8,r:4,c:12,el:'石',regen:true,d:'味方全体を大きく回復し、リジェネを与える'},
 ];
+const MOGU_SKILLS=[ // 【提案】もぐボン=畑の力で戦う前衛(樹属性。技名・数値は仮)
+ {n:'おたまアタック',t:'phys',tg:'enemy',pow:1.3,r:1,c:2,w:'体術',d:'おたまで敵単体を叩く'},
+ {n:'おなべのフタ',t:'buff',tg:'ally',stat:'def',m:1.5,r:0,c:3,el:'樹',d:'自身の防御力を上昇させる'},
+ {n:'まもってあげる〜',t:'buff',tg:'ally',stat:'cover',m:1,r:0,c:4,el:'樹',d:'隣の味方をかばい、代わりに攻撃を受ける'},
+ {n:'たねまき弾',t:'mag',tg:'enemy',pow:1.1,r:3,c:3,el:'樹',d:'種を飛ばして敵を攻撃'},
+ {n:'くわの一撃',t:'phys',tg:'enemy',pow:1.9,r:1,c:4,w:'体術',d:'くわを振り下ろす強い一撃'},
+ {n:'ツタしばり',t:'mag',tg:'enemy',pow:1.0,r:2,c:4,el:'樹',deb:{stat:'atk',m:.8},d:'ツタで敵を縛り、攻撃力を下げる'},
+ {n:'はたけの めぐみ',t:'heal',tg:'ally',k:1.0,add:6,r:2,c:4,el:'樹',d:'味方単体のHPを回復する'},
+ {n:'どっしり ごはん',t:'buff',tg:'allyAll',stat:'def',m:1.3,r:4,c:6,el:'樹',d:'味方全体の防御力を上昇'},
+ {n:'かぼちゃ大砲',t:'mag',tg:'enemy',pow:2.4,r:3,c:9,el:'樹',d:'大きなかぼちゃを撃ち出す大技'},
+ {n:'おおきな 収穫祭',t:'heal',tg:'allyAll',k:1.2,add:5,r:4,c:11,el:'樹',regen:true,d:'味方全体を回復し、リジェネを与える'},
+];
 const TERE_SKILLS=[ // 【提案】てれボン=バフ付与役(水属性。技名・数値は仮)
  {n:'水鉄砲',t:'mag',tg:'enemy',pow:1.2,r:3,c:2,el:'水',d:'水を飛ばして敵を攻撃'},
  {n:'しずくの応援',t:'buff',tg:'ally',stat:'atk',m:1.3,r:3,c:3,el:'水',d:'味方の攻撃力を上昇させる'},
@@ -434,20 +446,22 @@ const TERE_SKILLS=[ // 【提案】てれボン=バフ付与役(水属性。技�
 const ALLY_ORDER={
  oko:['ぶった斬り','怒りの鉄拳','火の粉','啖呵斬り','火花散らし','連続ぶん殴り','ぶちかまし','火炎弾','炎の渦','怒髪天'],
  niko:['リズムステップ','音撃波','げんきのメロディ','ハッピースマッシュ','ひびきの守り','ビートラッシュ','リズムアップ','雷鳴の輪舞','みんなの応援歌','フルスロットル♪'],
+ mogu:['おたまアタック','おなべのフタ','たねまき弾','まもってあげる〜','くわの一撃','ツタしばり','はたけの めぐみ','どっしり ごはん','かぼちゃ大砲','おおきな 収穫祭'],
  tere:['水鉄砲','しずくの応援','水のヴェール','ぬれねずみ','氷の粒','流れる水','水の鏡','みんなの水のヴェール','ひびく水音','大いなる潮'],
  hyoe:['おそるおそる射ち','いたいの とんでけ','いしころポイッ','だいじょうぶ……？','いわかくれ','みんなで ぎゅっ','こわくないもん！','おきてぇ……！','みんなでかくれんぼ','あったか だっこ']};
-const ALLY_TBL={oko:OKO_SKILLS,niko:NIKO_SKILLS,hyoe:HYOE_SKILLS,tere:TERE_SKILLS};
+const ALLY_TBL={oko:OKO_SKILLS,niko:NIKO_SKILLS,hyoe:HYOE_SKILLS,tere:TERE_SKILLS,mogu:MOGU_SKILLS};
 const ALLY_THR=[10,24,42,64,90,120,156];
-const AL={oko:{exp:0,n:3},niko:{exp:0,n:3},hyoe:{exp:0,n:3},tere:{exp:0,n:3}};
+const AL={mogu:{exp:0,n:3},oko:{exp:0,n:3},niko:{exp:0,n:3},hyoe:{exp:0,n:3},tere:{exp:0,n:3}};
 function allySkills(id){return ALLY_ORDER[id].slice(0,AL[id].n).map(n=>ALLY_TBL[id].find(x=>x.n===n))}
 function gainExp(u,n){if(u.id==='ginny')gExp+=n;else if(AL[u.id])AL[u.id].exp+=n}
 function mkNiko(){return {id:'niko',name:'にこボン',team:'p',img:'niko',hp:55,maxhp:55,wp:40,maxwp:40,atk:8,mat:14,def:4,mov:3,basic:{n:'つえ',pow:1.0,r:2,t:'phys'},skills:allySkills('niko'),buf:{},join:[['にこボン','ありがとう、ジニーちゃん！ ……会えて、ほんとにうれしいの。']]}}
 function mkTere(){return {id:'tere',name:'てれボン',team:'p',img:'tere',hp:46,maxhp:46,wp:45,maxwp:45,atk:7,mat:15,def:3,mov:3,basic:{n:'みずでっぽう',pow:.9,r:2,t:'mag'},skills:allySkills('tere'),buf:{},join:[['てれボン','あ、ありがとう……！ てれボン、おやくに たてるように がんばる、ね。']]}}
+function mkMogu(){return {id:'mogu',name:'もぐボン',team:'p',img:'mogu',hp:95,maxhp:95,wp:20,maxwp:20,atk:14,mat:8,def:10,mov:3,basic:{n:'おたま',pow:1.0,r:1,t:'phys'},skills:allySkills('mogu'),buf:{},join:[['もぐボン','ありがと〜、ジニーっち。うち、まだ ちょっと おなかすいてるけど、がんばるね〜']]}}
 function mkHyoe(){return {id:'hyoe',name:'ひょえボン',team:'p',img:'hyoe',hp:42,maxhp:42,wp:40,maxwp:40,atk:9,mat:15,def:3,mov:2,basic:{n:'ゆみ',pow:.9,r:3,t:'phys'},skills:allySkills('hyoe'),buf:{},join:[['ひょえボン','ひょえ……！ ボン、こわかったよぉ。ジニーさん、ありがとう……。']]}}
 const joined={};
 function allies(){
-  const cx=W>>1,yy=H-1,spots=[[cx-1,yy],[cx+1,yy],[cx-2,yy],[cx+2,yy]];let i=0;const out=[];
-  [['oko',mkOko],['niko',mkNiko],['hyoe',mkHyoe],['tere',mkTere]].forEach(([k,f])=>{if(joined[k]){const u=f();u.x=spots[i][0];u.y=spots[i][1];i++;out.push(u)}});
+  const cx=W>>1,yy=H-1,spots=[[cx-1,yy],[cx+1,yy],[cx-2,yy],[cx+2,yy],[cx-3,yy]];let i=0;const out=[];
+  [['oko',mkOko],['niko',mkNiko],['hyoe',mkHyoe],['mogu',mkMogu],['tere',mkTere]].forEach(([k,f])=>{if(joined[k]){const u=f();u.x=spots[i][0];u.y=spots[i][1];i++;out.push(u)}});
   return out;
 }
 function cage(u,x,y){u.team='n';u.caged=true;u.x=x;u.y=y;u.done=true;return u}
@@ -465,6 +479,7 @@ const ESVG={};
   ESVG.salgon=wrap(`<ellipse cx="50" cy="113" rx="32" ry="6" fill="#0006"/>${legs}<rect x="28" y="52" width="44" height="44" rx="12" fill="#8a3a1e" stroke="#401414" stroke-width="2"/><rect x="28" y="72" width="44" height="7" fill="#d2a24a"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v4H32z" fill="#4a2a1c"/><line x1="84" y1="14" x2="84" y2="112" stroke="#6a4a2a" stroke-width="5"/><path d="M84 10l-16 8 4 16 12-6z" fill="#cfd3de" stroke="#555"/><path d="M50 2q10 8 0 22q-10-14 0-22z" fill="#e8602a"/>`);
   ESVG.isis=wrap(`<ellipse cx="50" cy="113" rx="30" ry="6" fill="#0006"/><polygon points="32,54 68,54 80,108 20,108" fill="#5a3a8a" stroke="#2a1a4a" stroke-width="2"/><path d="M32 54h36l-4 14H36z" fill="#d9b8ff"/>${head()}<path d="M30 44a20 22 0 0 1 40 0v6c-6-10-34-10-40 0z" fill="#7a5aa0"/><path d="M22 56q-6 24 4 44" stroke="#7a5aa0" stroke-width="7" fill="none"/><circle cx="50" cy="20" r="5" fill="#ffe08a"/>`);
   ESVG.moi=wrap(`<ellipse cx="50" cy="113" rx="28" ry="6" fill="#0006"/>${legs}<rect x="32" y="54" width="36" height="42" rx="10" fill="#6a6a72" stroke="#33333a" stroke-width="2"/><circle cx="28" cy="60" r="11" fill="#8a8a92" stroke="#444" stroke-width="2"/><circle cx="72" cy="60" r="11" fill="#8a8a92" stroke="#444" stroke-width="2"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v5H32z" fill="#5a5a62"/><polygon points="44,2 56,2 62,18 38,18" fill="#9a9aa6" stroke="#444"/>`);
+  ESVG.mika=wrap(`<ellipse cx="50" cy="113" rx="26" ry="6" fill="#0006"/>${legs}<rect x="34" y="56" width="32" height="40" rx="10" fill="#3f7a45" stroke="#1f3d24" stroke-width="2"/><circle cx="30" cy="62" r="9" fill="#5a9a60" stroke="#444" stroke-width="2"/><circle cx="70" cy="62" r="9" fill="#5a9a60" stroke="#444" stroke-width="2"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v5H32z" fill="#2f5a34"/><polygon points="44,4 56,4 60,18 40,18" fill="#7ac27a" stroke="#444"/>`);
   ESVG.captain=wrap(`<ellipse cx="50" cy="113" rx="28" ry="6" fill="#0006"/>${legs}<rect x="32" y="54" width="36" height="42" rx="10" fill="#7a2a2a" stroke="#3a1414" stroke-width="2"/><circle cx="28" cy="60" r="11" fill="#a03a3a" stroke="#444" stroke-width="2"/><circle cx="72" cy="60" r="11" fill="#a03a3a" stroke="#444" stroke-width="2"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v5H32z" fill="#5a2020"/><polygon points="50,0 58,16 42,16" fill="#d4b04a" stroke="#444"/>`);
   ESVG.medic=wrap(`<ellipse cx="50" cy="112" rx="26" ry="5" fill="#0005"/><polygon points="34,56 66,56 74,106 26,106" fill="#e8e0d0"/><rect x="44" y="64" width="12" height="30" fill="#c9b99a"/><path d="M46 70h8v18h-8zM41 76h18v6H41z" fill="#3fae5e"/>${head()}<path d="M31 46a19 21 0 0 1 38 0v6l-9-7H40l-9 7z" fill="#e8e0d0" stroke="#c9b99a" stroke-width="2"/><line x1="82" y1="34" x2="82" y2="108" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="82" cy="30" r="8" fill="none" stroke="#3fae5e" stroke-width="4"/>`);
   ESVG.scout=wrap(`<ellipse cx="50" cy="112" rx="24" ry="5" fill="#0005"/>${legs}<path d="M36 56h28l4 38H32z" fill="#3a3040"/><rect x="36" y="74" width="28" height="5" fill="#9a2f2f"/>${head()}<path d="M34 36h32v8H34z" fill="#c43c3c"/><path d="M66 38l14 4-14 4z" fill="#c43c3c"/><path d="M72 66l16-18" stroke="#ddd" stroke-width="5" stroke-linecap="round"/><path d="M26 66l-12-8" stroke="#ddd" stroke-width="5" stroke-linecap="round"/>`);
@@ -477,6 +492,7 @@ function mkEnemy(id,type,x,y,nm){
     mage:{name:'反乱軍の術士',hp:16,atk:9,def:1,mov:2,range:3},
     shield:{name:'反乱軍の盾兵',hp:34,atk:7,def:6,mov:2,range:1},
     guard:{name:'砦の見張り',hp:40,atk:8,def:2,mov:2,range:1,boss:true},
+    mika:{name:'ミカ',hp:72,atk:10,def:4,mov:2,range:3,boss:true},
     captain:{name:'反乱軍隊長',hp:75,atk:10,def:5,mov:3,range:1,boss:true},
     moi:{name:'モイ',hp:80,atk:9,def:7,mov:2,range:1,boss:true},
     isis:{name:'イシス',hp:70,atk:10,def:3,mov:2,range:3,boss:true},
@@ -503,6 +519,9 @@ const mapRows={
  p1:['.........','..#...#..','....#....','.........','.#.....#.','....#....','.........','.........'],
  p3:['..#.#..','.......','#..#..#','.......','..#.#..','.......','.......'],
  c3:['.#...#.','.......','..#.#..','.......','#.....#','.......','.......'],
+ f1:['.......','..#.#..','.......','#.....#','.......','..#.#..','.......'],
+ f2:['.#...#.','.......','#..#..#','.......','.#...#.','.......','.......'],
+ f3:['.......','.#...#.','.......','..#.#..','.......','#.....#','.......'],
  r1:['#.....#','..#.#..','.......','#.....#','.......','..#.#..','.......'],
  r2:['.#...#.','.......','#..#..#','.......','.#...#.','.......','.......'],
  r3:['#.....#','.......','..#.#..','.......','#..#..#','.......','.......'],
@@ -654,6 +673,7 @@ const SKILL_SAY={ /* 仮のセリフ(作者確認待ち) */
  'ぶった斬り':'ぶった斬る！','怒りの鉄拳':'歯ぁ食いしばりな！','火の粉':'燃えちゃえ！','啖呵斬り':'文句あんの！？','怒髪天':'アタシ、キレたからね！','連続ぶん殴り':'まとめてぶん殴る！','火花散らし':'火花、散らしてやる！','火炎弾':'くらいな！','炎の渦':'焼き尽くしてやる！','ぶちかまし':'どいてどいて！',
  'リズムステップ':'リズムに のって〜！','音撃波':'わたしの歌、きいて！','げんきのメロディ':'げんきに なーれ♪',
  'ハッピースマッシュ':'ハッピー、スマッシュ！','ビートラッシュ':'ビートに のって〜！','ひびきの守り':'まもってあげる♪','リズムアップ':'テンポ、上げてこっ！','雷鳴の輪舞':'ひびけ、雷鳴の輪舞！','みんなの応援歌':'みんな、いっしょに！','フルスロットル♪':'フルスロットルでいくよ〜♪',
+ 'おたまアタック':'おたま、ぺしっ！','おなべのフタ':'おなべのフタ〜','まもってあげる〜':'うちが まもるよ〜','たねまき弾':'たね、とんでけ〜','くわの一撃':'えいやぁ〜','ツタしばり':'ツタさん、おねがい〜','はたけの めぐみ':'はたけの めぐみだよ〜','どっしり ごはん':'みんな、ごはんにしよ〜','かぼちゃ大砲':'かぼちゃ、いくよ〜','おおきな 収穫祭':'しゅうかくさい、はじまるよ〜',
  'おそるおそる射ち':'ひょえ……えいっ！','いしころポイッ':'ポイッ！','いわかくれ':'かくれるぅ……','いたいの とんでけ':'いたいの、とんでけ〜','だいじょうぶ……？':'だ、だいじょうぶ……？ きれいに なあれ','みんなで ぎゅっ':'みんな、ぎゅ〜ってするね','こわくないもん！':'こ、こわくないもん……！','おきてぇ……！':'おきてぇ……！ もういちど……！','みんなでかくれんぼ':'みんなで、かくれよぉ！','あったか だっこ':'あったかい、だっこ……！',
  'しずくの応援':'がんばって……！','水のヴェール':'みずの、ヴェール……','ぬれねずみ':'ご、ごめんね、びしょぬれ……','流れる水':'ながれに、のって……','みんなの水のヴェール':'みんな、みずの ヴェールで……','ひびく水音':'みずおとよ、ひびいて……','水鉄砲':'えいっ、みずでっぽう！','氷の粒':'こおっちゃえ……！','水の鏡':'う、うつしちゃうよ……','大いなる潮':'うしおよ、みんなを……！'};
 async function useSkill(u,sk,target){
@@ -925,7 +945,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 function titleScreen(){
   showScreen(`<div style="font-size:13px;color:#9aa6cf;letter-spacing:.3em">BON CREATIONS / メガリスシリーズ</div>
   <h1>戦略の<br>メガリス</h1>
-  ${(()=>{const L=['oko','niko','hyoe','tere'].filter(k=>getJoin().includes(k));const h=L.length>=3?80:110;return `<div class="party"><img src="${IMG.ginny}" style="height:${h+20}px">${L.map(k=>`<img src="${IMG[k]}" style="height:${h}px">`).join('')}</div>`})()}
+  ${(()=>{const L=['oko','niko','hyoe','mogu','tere'].filter(k=>getJoin().includes(k));const h=L.length>=3?80:110;return `<div class="party"><img src="${IMG.ginny}" style="height:${h+20}px">${L.map(k=>`<img src="${IMG[k]}" style="height:${h}px">`).join('')}</div>`})()}
   <button class="big" id="startBtn">はじめる</button>
   ${getProg()>=1?'<button class="big sec" id="stBtn">ステージ選択</button>':''}
   <button class="big sec" id="howBtn">遊び方</button>
@@ -996,7 +1016,7 @@ async function fight(def,after){
   gExp+=3;
   const got=[];
   while(gLearned<10&&gExp>=G_THR[gLearned-3]){got.push(['ジニー',G_ORDER[gLearned]]);gLearned++}
-  const nm={oko:'おこボン',niko:'にこボン',hyoe:'ひょえボン'};
+  const nm={oko:'おこボン',niko:'にこボン',hyoe:'ひょえボン',mogu:'もぐボン',tere:'てれボン'};
   for(const k of Object.keys(AL)){
     if(!joined[k])continue;
     AL[k].exp+=3;
@@ -1020,6 +1040,7 @@ async function runGame(from=0){
   if(from>=4)gExp=9;
   if(from>=5){gExp=14;gLearned=4;joined.oko=true}
   if(from>=7){gExp=20;gLearned=5;joined.niko=true;joined.hyoe=true}
+  if(from>=8){gExp=26;gLearned=6}
   clearScreen();
   $('#stageName').textContent='プロローグ';
   tokens={};$('#units').innerHTML='';$('#cells').innerHTML='';
@@ -1143,8 +1164,10 @@ async function runGame(from=0){
     if(k==='niko')await stageIsis();
     if(k==='hyoe')await stageMoi();
   }
-  setProg(6);
-  await stageRich();
+  if(from<=7){setProg(6);
+  await stageRich();}
+  setProg(7);
+  await stageMogu();
   playBgm('title');setHint(null);clearScreen();titleScreen();
 }
 const STAGES=[
@@ -1155,7 +1178,8 @@ const STAGES=[
  {i:4,t:'第1章 砦の牢・サルゴン',d:'おこボンを助ける→サルゴン戦',c:'#555a6b',need:4},
  {i:5,t:'第2章 町の広場・聖堂・大聖堂',d:'にこボンを助ける→イシス戦',c:'#7a7255',need:5},
  {i:6,t:'第2章 岩山の洞窟・廃砦・モイ',d:'ひょえボンを助ける→モイ戦',c:'#4a423a',need:5},
- {i:7,t:'第3章 古い遺跡・リッチ救出',d:'リッチを助ける→反乱軍隊長戦',c:'#5a5a48',need:6}];
+ {i:7,t:'第3章 古い遺跡・リッチ救出',d:'リッチを助ける→反乱軍隊長戦',c:'#5a5a48',need:6},
+ {i:8,t:'第3章 森・もぐボン救出',d:'もぐボンを助ける→ミカ戦',c:'#3d5a30',need:7}];
 function stageSelect(){
   const p=getProg();
   const cards=STAGES.map(st=>{const ok=p>=st.need;
@@ -1296,6 +1320,56 @@ async function stageRich(){
     ['ジニー','もう！ ……でも、ありがとう。'],
     ['','リッチはまだ戦えない。けれど、ジニーたちの背中を見守ってくれている。'],
     ['','残るボンたちは、森、水辺、高原のどこかにいるはず。ジニーたちの旅は、まだ続く。'],
+  ]);
+}
+async function stageMogu(){
+  await say([['','森の入口に着いた。木漏れ日の向こうで、だれかが畑を耕しているような気配がする。']]);
+  await fight({
+    name:'第3章 森の道',lv:1,bgm:'tactics',map:mapRows.f1,theme:TH_GRASS,hint:'森は見通しがいい。弓手と術士を先に倒そう。',
+    units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,...allies(),mkEnemy('e1','grunt',1,1),mkEnemy('e2','grunt',5,1),mkEnemy('e3','archer',3,0),mkEnemy('e4','mage',2,2),mkEnemy('e5','shield',4,2)]},
+    intro:[['ジニー','この森のどこかに、もぐボンがいるはず。いこう！']]
+  });
+  await say([['ジニー','小屋が見えてきた……。'],['','(ジニーたちは息をととのえ、WPとHPを回復した)']]);
+  await fight({
+    name:'第3章 森の小屋',lv:1,bgm:'rescue',map:mapRows.f2,theme:TH_GRASS,hint:'牢の中に緑のボンがいる！ 隣り合って「たすける」を選ぼう。',
+    units:()=>{const g=mkGinny(false);g.x=3;g.y=6;const m=cage(mkMogu(),3,0);
+      return [g,...allies(),m,mkEnemy('e1','guard',3,1,'小屋の見張り'),mkEnemy('e2','archer',1,3),mkEnemy('e3','archer',5,3),mkEnemy('e4','medic',5,0),mkEnemy('e5','grunt',3,3)]},
+    intro:[['もぐボン','ほえ〜。だれか〜？ ……あっ、ジニーっち〜！ うち、ここから でられないんだ〜'],['ジニー','もぐボン！ すぐあけるからね！']]
+  });
+  const mm=G.units.find(u=>u.id==='mogu');
+  if(mm&&mm.caged){mm.caged=false;mm.team='p';mm.hp=mm.maxhp;placeTok(mm);joined.mogu=true}
+  saveJoin('mogu');
+  await say([
+    ['ジニー','もぐボン、ケガはない？'],
+    ['もぐボン','だいじょうぶ〜。ちょっと おなかすいたけど〜。……あれ、この森、畑のにおいがするね〜'],
+    ['ジニー','ミカの畑だよ。近くにあるはず。……行ってみよう。'],
+  ]);
+  await fight({
+    name:'第3章 森の畑・ミカ',lv:1,bgm:'forest',map:mapRows.f3,theme:TH_GRASS,hint:'ミカは遠くから樹の術で攻めてくる。ツタに足を取られないよう、距離を詰めよう。',
+    units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,...allies(),mkEnemy('e1','mika',3,0)]},
+    intro:[
+      ['ミカ','……来たのね。ずいぶん、遅かったじゃない。'],
+      ['ジニー','ミカ！ ……どうして、ここに？'],
+      ['ミカ','畑の様子を見に来ただけよ。……あなたたちが、騒がしいから。'],
+      ['もぐボン','ミカちゃ〜ん！ 畑、だいじょうぶ〜？'],
+      ['ミカ','あなたこそ、捕まって情けないわ。……もぐボン。'],
+      ['ミカ','戦わなくなって、わたしは落ち着いた。……それが、本当に落ち着きなのか。ただ、逃げているだけなのか。'],
+      ['ミカ','確かめさせてもらうわ。わたしの畑を、守れるかどうかも。'],
+      ['もぐボン','うん、いいよ〜。うちも、ここの畑、守りたいもん〜'],
+      ['ジニー','手加減しないからね、ミカ！'],
+      ['ミカ','当たり前よ。'],
+    ]
+  });
+  await say([
+    ['ミカ','……やるじゃない。畑は、踏まれなかったわ。'],
+    ['もぐボン','ミカちゃん、強いね〜'],
+    ['ミカ','当然よ。……でも、そうね。わたしは、逃げていたわけじゃ、ないのね。'],
+    ['ミカ','ここで、育てることを選んだだけ。……そう思えたわ。'],
+    ['もぐボン','うん。ミカちゃんの野菜、みんな元気だもん〜'],
+    ['ミカ','……次に来るときは、塩を、ひかえめにしなさいよ。'],
+    ['もぐボン','は〜い。次は、ひかえめにするね〜'],
+    ['ミカ','行きなさい。……好きにすれば。ただし、わたしの畑は踏まないで。'],
+    ['','もぐボンが仲間に加わった。残るボンは、てれ、ねむ、にじ。'],
   ]);
 }
 async function stageHyoe(){
