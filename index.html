@@ -501,7 +501,7 @@ const ESVG={};
   ESVG.medic=wrap(`<ellipse cx="50" cy="112" rx="26" ry="5" fill="#0005"/><polygon points="34,56 66,56 74,106 26,106" fill="#e8e0d0"/><rect x="44" y="64" width="12" height="30" fill="#c9b99a"/><path d="M46 70h8v18h-8zM41 76h18v6H41z" fill="#3fae5e"/>${head()}<path d="M31 46a19 21 0 0 1 38 0v6l-9-7H40l-9 7z" fill="#e8e0d0" stroke="#c9b99a" stroke-width="2"/><line x1="82" y1="34" x2="82" y2="108" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="82" cy="30" r="8" fill="none" stroke="#3fae5e" stroke-width="4"/>`);
   ESVG.scout=wrap(`<ellipse cx="50" cy="112" rx="24" ry="5" fill="#0005"/>${legs}<path d="M36 56h28l4 38H32z" fill="#3a3040"/><rect x="36" y="74" width="28" height="5" fill="#9a2f2f"/>${head()}<path d="M34 36h32v8H34z" fill="#c43c3c"/><path d="M66 38l14 4-14 4z" fill="#c43c3c"/><path d="M72 66l16-18" stroke="#ddd" stroke-width="5" stroke-linecap="round"/><path d="M26 66l-12-8" stroke="#ddd" stroke-width="5" stroke-linecap="round"/>`);
 })();
-let ENEMY_LV=0;
+let ENEMY_LV=0;const ENEMY_HP_MUL=1.5; /* 敵HP倍率(2026-12-14に作者の指示で1.5倍) */
 function mkEnemy(id,type,x,y,nm){
   const T={
     grunt:{name:'反乱軍の住民',hp:20,atk:7,def:3,mov:2,range:1},
@@ -520,7 +520,7 @@ function mkEnemy(id,type,x,y,nm){
     medic:{name:'反乱軍の癒し手',hp:16,atk:5,def:2,mov:2,range:2},
     scout:{name:'反乱軍の疾兵',hp:14,atk:8,def:1,mov:3,range:1},
   }[type];
-  const hp=Math.round(T.hp*(1+.12*ENEMY_LV)),atk=T.atk+ENEMY_LV;
+  const hp=Math.round(T.hp*ENEMY_HP_MUL*(1+.12*ENEMY_LV)),atk=T.atk+ENEMY_LV;
   return {id,type,name:nm||T.name,team:'e',svg:type,hp,maxhp:hp,wp:0,maxwp:0,atk,mat:atk,def:T.def,mov:T.mov,range:T.range,boss:T.boss,x,y,buf:{},skills:[]};
 }
 const eff=(u,s)=>{const b=u.buf[s];const base=s==='def'?u.def:null;return b?b.m:1};
