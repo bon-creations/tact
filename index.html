@@ -465,6 +465,7 @@ const ESVG={};
   ESVG.salgon=wrap(`<ellipse cx="50" cy="113" rx="32" ry="6" fill="#0006"/>${legs}<rect x="28" y="52" width="44" height="44" rx="12" fill="#8a3a1e" stroke="#401414" stroke-width="2"/><rect x="28" y="72" width="44" height="7" fill="#d2a24a"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v4H32z" fill="#4a2a1c"/><line x1="84" y1="14" x2="84" y2="112" stroke="#6a4a2a" stroke-width="5"/><path d="M84 10l-16 8 4 16 12-6z" fill="#cfd3de" stroke="#555"/><path d="M50 2q10 8 0 22q-10-14 0-22z" fill="#e8602a"/>`);
   ESVG.isis=wrap(`<ellipse cx="50" cy="113" rx="30" ry="6" fill="#0006"/><polygon points="32,54 68,54 80,108 20,108" fill="#5a3a8a" stroke="#2a1a4a" stroke-width="2"/><path d="M32 54h36l-4 14H36z" fill="#d9b8ff"/>${head()}<path d="M30 44a20 22 0 0 1 40 0v6c-6-10-34-10-40 0z" fill="#7a5aa0"/><path d="M22 56q-6 24 4 44" stroke="#7a5aa0" stroke-width="7" fill="none"/><circle cx="50" cy="20" r="5" fill="#ffe08a"/>`);
   ESVG.moi=wrap(`<ellipse cx="50" cy="113" rx="28" ry="6" fill="#0006"/>${legs}<rect x="32" y="54" width="36" height="42" rx="10" fill="#6a6a72" stroke="#33333a" stroke-width="2"/><circle cx="28" cy="60" r="11" fill="#8a8a92" stroke="#444" stroke-width="2"/><circle cx="72" cy="60" r="11" fill="#8a8a92" stroke="#444" stroke-width="2"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v5H32z" fill="#5a5a62"/><polygon points="44,2 56,2 62,18 38,18" fill="#9a9aa6" stroke="#444"/>`);
+  ESVG.captain=wrap(`<ellipse cx="50" cy="113" rx="28" ry="6" fill="#0006"/>${legs}<rect x="32" y="54" width="36" height="42" rx="10" fill="#7a2a2a" stroke="#3a1414" stroke-width="2"/><circle cx="28" cy="60" r="11" fill="#a03a3a" stroke="#444" stroke-width="2"/><circle cx="72" cy="60" r="11" fill="#a03a3a" stroke="#444" stroke-width="2"/>${head()}<path d="M32 42a18 18 0 0 1 36 0v5H32z" fill="#5a2020"/><polygon points="50,0 58,16 42,16" fill="#d4b04a" stroke="#444"/>`);
   ESVG.medic=wrap(`<ellipse cx="50" cy="112" rx="26" ry="5" fill="#0005"/><polygon points="34,56 66,56 74,106 26,106" fill="#e8e0d0"/><rect x="44" y="64" width="12" height="30" fill="#c9b99a"/><path d="M46 70h8v18h-8zM41 76h18v6H41z" fill="#3fae5e"/>${head()}<path d="M31 46a19 21 0 0 1 38 0v6l-9-7H40l-9 7z" fill="#e8e0d0" stroke="#c9b99a" stroke-width="2"/><line x1="82" y1="34" x2="82" y2="108" stroke="#7a4a22" stroke-width="5" stroke-linecap="round"/><circle cx="82" cy="30" r="8" fill="none" stroke="#3fae5e" stroke-width="4"/>`);
   ESVG.scout=wrap(`<ellipse cx="50" cy="112" rx="24" ry="5" fill="#0005"/>${legs}<path d="M36 56h28l4 38H32z" fill="#3a3040"/><rect x="36" y="74" width="28" height="5" fill="#9a2f2f"/>${head()}<path d="M34 36h32v8H34z" fill="#c43c3c"/><path d="M66 38l14 4-14 4z" fill="#c43c3c"/><path d="M72 66l16-18" stroke="#ddd" stroke-width="5" stroke-linecap="round"/><path d="M26 66l-12-8" stroke="#ddd" stroke-width="5" stroke-linecap="round"/>`);
 })();
@@ -476,6 +477,7 @@ function mkEnemy(id,type,x,y,nm){
     mage:{name:'反乱軍の術士',hp:16,atk:9,def:1,mov:2,range:3},
     shield:{name:'反乱軍の盾兵',hp:34,atk:7,def:6,mov:2,range:1},
     guard:{name:'砦の見張り',hp:40,atk:8,def:2,mov:2,range:1,boss:true},
+    captain:{name:'反乱軍隊長',hp:75,atk:10,def:5,mov:3,range:1,boss:true},
     moi:{name:'モイ',hp:80,atk:9,def:7,mov:2,range:1,boss:true},
     isis:{name:'イシス',hp:70,atk:10,def:3,mov:2,range:3,boss:true},
     salgon:{name:'サルゴン',hp:90,atk:11,def:4,mov:3,range:1,boss:true},
@@ -501,6 +503,9 @@ const mapRows={
  p1:['.........','..#...#..','....#....','.........','.#.....#.','....#....','.........','.........'],
  p3:['..#.#..','.......','#..#..#','.......','..#.#..','.......','.......'],
  c3:['.#...#.','.......','..#.#..','.......','#.....#','.......','.......'],
+ r1:['#.....#','..#.#..','.......','#.....#','.......','..#.#..','.......'],
+ r2:['.#...#.','.......','#..#..#','.......','.#...#.','.......','.......'],
+ r3:['#.....#','.......','..#.#..','.......','#..#..#','.......','.......'],
  p2:['#.....#','.......','..#.#..','.......','.#...#.','.......','.......'],
  c1:['#...#','.....','#.#.#','.....','.#.#.','.....','#...#','.....','.....'],
  c2:['#.#.#.#','.......','#..#..#','.......','.#...#.','.......','.......'],
@@ -767,8 +772,8 @@ async function execSkill(u,sk,target){
 async function rescue(u,cg){
   busy=true;setMenu([]);hl('',[]);
   pop(cg.x,cg.y,'救出！','txt');await sleep(500);
-  cg.caged=false;cg.team='p';cg.hp=Math.round(cg.maxhp*.7);cg.done=true;placeTok(cg);
-  joined[cg.id]=true;saveJoin(cg.id);
+  cg.caged=false;cg.team=cg.npc?'n':'p';cg.hp=Math.round(cg.maxhp*.7);cg.done=true;placeTok(cg);
+  if(!cg.npc){joined[cg.id]=true;saveJoin(cg.id)}
   await say(cg.join||[]);
   busy=false;pdone(u);setInfo(null);afterAct();
 }
@@ -1014,6 +1019,7 @@ async function runGame(from=0){
   if(from>=3)gExp=6;
   if(from>=4)gExp=9;
   if(from>=5){gExp=14;gLearned=4;joined.oko=true}
+  if(from>=7){gExp=20;gLearned=5;joined.niko=true;joined.hyoe=true}
   clearScreen();
   $('#stageName').textContent='プロローグ';
   tokens={};$('#units').innerHTML='';$('#cells').innerHTML='';
@@ -1124,9 +1130,9 @@ async function runGame(from=0){
   ]);
   }
   setProg(5);
-  const first=from>=5?(from===5?'niko':'hyoe'):await chooseFirst();
+  const first=from>=5?(from===5?'niko':'hyoe'):(from<=6?await chooseFirst():'niko');
   const order=first==='niko'?['niko','hyoe']:['hyoe','niko'];
-  for(const k of order){
+  if(from<=6)for(const k of order){
     await (k==='niko'?stageNiko():stageHyoe());
     const jj=G.units.find(u=>u.id===k);
     if(jj.caged){jj.caged=false;jj.team='p';jj.hp=jj.maxhp;placeTok(jj);joined[k]=true}
@@ -1137,6 +1143,8 @@ async function runGame(from=0){
     if(k==='niko')await stageIsis();
     if(k==='hyoe')await stageMoi();
   }
+  setProg(6);
+  await stageRich();
   playBgm('title');setHint(null);clearScreen();titleScreen();
 }
 const STAGES=[
@@ -1146,7 +1154,8 @@ const STAGES=[
  {i:3,t:'第1章 見張り台',d:'ジニーひとりで進む',c:'#6a4a3c',need:3},
  {i:4,t:'第1章 砦の牢・サルゴン',d:'おこボンを助ける→サルゴン戦',c:'#555a6b',need:4},
  {i:5,t:'第2章 町の広場・聖堂・大聖堂',d:'にこボンを助ける→イシス戦',c:'#7a7255',need:5},
- {i:6,t:'第2章 岩山の洞窟・廃砦・モイ',d:'ひょえボンを助ける→モイ戦',c:'#4a423a',need:5}];
+ {i:6,t:'第2章 岩山の洞窟・廃砦・モイ',d:'ひょえボンを助ける→モイ戦',c:'#4a423a',need:5},
+ {i:7,t:'第3章 古い遺跡・リッチ救出',d:'リッチを助ける→反乱軍隊長戦',c:'#5a5a48',need:6}];
 function stageSelect(){
   const p=getProg();
   const cards=STAGES.map(st=>{const ok=p>=st.need;
@@ -1228,6 +1237,60 @@ async function stageMoi(){
     ['モイ','怖さは、まだ消えない。だが、前ほど、ひとりじゃない。……行け。'],
     ['ひょえボン','うん。また来るね、モイさん。'],
     ['モイ','……好きに、しろ。'],
+  ]);
+}
+const mkRich=()=>({id:'rich',name:'リッチ',team:'n',npc:true,glyph:'リ',color:'#b8876a',hp:99,maxhp:99,wp:0,maxwp:0,atk:0,mat:0,def:0,mov:0,buf:{},skills:[]});
+async function stageRich(){
+  await say([['','古い遺跡に着いた。崩れた石柱のあいだに、反乱軍の見張りが立っている。']]);
+  await fight({
+    name:'第3章 古い遺跡',lv:1,bgm:'rebel',map:mapRows.r1,theme:TH_STONE,hint:'遺跡の入口を守る見張りだ。仲間と協力して突破しよう。',
+    units:()=>{const g=mkGinny(false);g.x=3;g.y=6;return [g,...allies(),mkEnemy('e1','shield',2,1),mkEnemy('e2','archer',4,1),mkEnemy('e3','mage',3,0),mkEnemy('e4','grunt',1,2),mkEnemy('e5','grunt',5,2)]},
+    intro:[['ジニー','ここに……パパがいるかもしれない。いこう！']]
+  });
+  await say([['ジニー','この奥に、牢があるはず……。'],['','(ジニーたちは息をととのえ、WPとHPを回復した)']]);
+  await fight({
+    name:'第3章 遺跡の牢',lv:1,bgm:'rescue',map:mapRows.r2,theme:TH_STONE,hint:'牢の中にいるのはリッチ。隣り合って「たすける」を選ぼう。',
+    units:()=>{const g=mkGinny(false);g.x=3;g.y=6;const r=cage(mkRich(),3,0);
+      return [g,...allies(),r,mkEnemy('e1','guard',3,1,'牢の見張り'),mkEnemy('e2','archer',1,3),mkEnemy('e3','archer',5,3),mkEnemy('e4','medic',5,0),mkEnemy('e5','grunt',3,3)]},
+    intro:[['リッチ','……ヴァージニア。こんなところまで、来たのか。'],['ジニー','パパ！ いま、あけるね！'],['リッチ','……ああ。頼む。']]
+  });
+  const rr=G.units.find(u=>u.id==='rich');
+  if(rr&&rr.caged){rr.caged=false;rr.hp=rr.maxhp;placeTok(rr)}
+  await say([
+    ['リッチ','……助かった。礼を言う。'],
+    ['ジニー','パパ、ケガはない？'],
+    ['リッチ','かすり傷だ。……財布が軽くなったが、あれは、もとからだ。'],
+    ['ジニー','ふふ、いつものパパだ。'],
+    ['リッチ','親父は、ここにはいなかった。別の場所に連れていかれたらしい。'],
+    ['ジニー','おじいちゃん……。'],
+    ['リッチ','心配するな。あの人は、思ったより、しぶとい。お茶さえあればな。'],
+    ['ジニー','うん。……絶対、助けに行く。'],
+  ]);
+  await fight({
+    name:'第3章 遺跡・反乱軍隊長',lv:1,bgm:'rebel',map:mapRows.r3,theme:TH_STONE,hint:'隊長は硬くて力も強い。ひょえボンの回復を切らさずに、みんなで攻めよう。',
+    units:()=>{const g=mkGinny(false);g.x=3;g.y=6;const r=mkRich();r.x=1;r.y=6;return [g,...allies(),r,mkEnemy('e1','captain',3,0),mkEnemy('e2','guard',2,1),mkEnemy('e3','archer',4,1)]},
+    intro:[
+      ['反乱軍隊長','そこまでだ。ナイツの男を連れ出して、ただで済むと思うな。'],
+      ['リッチ','……来たか。ヴァージニア、下がってろ、と言いたいところだが。'],
+      ['リッチ','アニマの力は、まだ戻りきらん。……俺は見ているしかできん。やれるか。'],
+      ['ジニー','うん、まかせて！ ボンたちもいるから！'],
+      ['反乱軍隊長','文化だの友情だの、島を荒らす連中の言葉は聞かん。力で示してみろ。'],
+      ['おこボン','荒らしになんて来てないわよ！ 文句があるなら、かかってきなさい！'],
+      ['にこボン','みんなで、いこう！'],
+      ['ひょえボン','こ、こわいけど……ボン、がんばる！'],
+    ]
+  });
+  await say([
+    ['反乱軍隊長','くっ……なぜ、そこまでして戦う。'],
+    ['ジニー','友達だから。それだけだよ。'],
+    ['反乱軍隊長','…………撤退する。'],
+    ['リッチ','……行ったか。'],
+    ['リッチ','ヴァージニア。ひとりで来て、仲間まで連れて。……大きくなったな。'],
+    ['ジニー','パパ……！'],
+    ['リッチ','勘違いするな。背のことじゃない。'],
+    ['ジニー','もう！ ……でも、ありがとう。'],
+    ['','リッチはまだ戦えない。けれど、ジニーたちの背中を見守ってくれている。'],
+    ['','残るボンたちは、森、水辺、高原のどこかにいるはず。ジニーたちの旅は、まだ続く。'],
   ]);
 }
 async function stageHyoe(){
