@@ -73,6 +73,9 @@ html,body{margin:0;height:100%;background:#0b0f1c;color:var(--ink);font-family:"
 #skills .nm{font-weight:900;font-size:14px;min-width:7.5em}
 #skills .ds{font-size:11.5px;color:var(--mute);flex:1}
 #skills .co{font-size:12px;color:var(--gold);white-space:nowrap}
+#autoBtn{margin:0 8px 8px;flex:none;background:var(--panel2);color:var(--ink);border:2px solid #3b4b8a;border-radius:10px;padding:8px 6px;font:inherit;font-weight:700;cursor:pointer;font-size:13px}
+#autoBtn.on{border-color:#6ad08a;color:#6ad08a}
+#endTurn.hidden+#autoBtn{display:none}
 #endTurn{margin:6px 8px 8px;flex:none;border-color:var(--gold);color:var(--gold)}
 .hidden{display:none!important}
 #dlg{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:8px 10px 12px;background:linear-gradient(0deg,#0a0e1ce6 70%,transparent)}
@@ -267,7 +270,7 @@ html,body{background:#070605;font-family:"Shippori Mincho","Zen Old Mincho","Hir
   <div id="hint" class="hidden"></div>
   <div id="menu"></div>
   <div id="skills" class="hidden"></div>
-  <button id="endTurn">ターン終了</button></div>
+  <button id="endTurn">ターン終了</button><button id="autoBtn">観戦モード:OFF</button></div>
   <div id="dlg" class="hidden"><div class="box"><div class="por"></div><div class="tx"><div class="who"></div><div class="t"></div></div><div class="nx">▼</div></div></div>
   <div id="screen" class="screen"></div>
   <div id="pause" class="screen hidden"></div>
@@ -830,9 +833,10 @@ async function rescue(u,cg){
 function afterAct(){
   sel=null;mode='idle';pendingSkill=null;hl('',[]);hideSkills();setMenu([]);
   if(checkEnd())return;
+  if(AUTO.run)return;
   if(G.units.filter(u=>u.team==='p'&&alive(u)&&!u.done).length===0)setTimeout(endPlayerTurn,350);
 }
-$('#endTurn').onclick=()=>{if(busy||!G||G.over||G.enemyTurn)return;clearSel();setInfo(null);endPlayerTurn()};
+$('#endTurn').onclick=()=>{if(AUTO.run||busy||!G||G.over||G.enemyTurn)return;clearSel();setInfo(null);endPlayerTurn()};
 
 $('#boardWrap').addEventListener('click',e=>{
   if(!G||G.over||busy||G.enemyTurn||!G.active)return;
@@ -859,6 +863,103 @@ $('#boardWrap').addEventListener('click',e=>{
     if(o.team==='p'&&!o.done&&!o.caged)selectUnit(o);
   }else setInfo(null);
 });
+
+/* ---------- 観戦モード(オート) ---------- */
+const AUTO={on:false,run:false};
+function autoScore(u,sk,t){
+  const stat=sk.t==='mag'?u.mat:u.atk;
+  if(sk.t==='revive')return 40;
+  if(sk.t==='heal'){const all=sk.tg.endsWith('All');const tg=all?targetsFor(u,sk):[t];const miss=tg.reduce((a,o)=>a+Math.max(0,o.maxhp-o.hp),0);return miss>=6?miss*1.2-sk.c*.5:-1}
+  if(sk.t==='cure'){return ['burn','poison','bleed','sleep','bind','freeze'].some(k=>t.buf&&t.buf[k])?10:-1}
+  if(sk.t==='buff'){
+    const all=sk.tg.endsWith('All');const tg=all?targetsFor(u,sk):[t];
+    if(sk.stat==='cover')return tg.some(o=>o.hp<o.maxhp*.6)?7:1;
+    const n=tg.filter(o=>!(o.buf&&o.buf[sk.stat])).length;return n?4+n*2-sk.c*.3:-1;
+  }
+  if((sk.tg||'enemy').startsWith('enemy')){
+    const dmg=(sk.pow||1)*stat*(sk.hits||1);
+    let s=Math.min(dmg,t.hp)+(dmg>=t.hp?15:0)-sk.c*.8;
+    if(sk.st)s+=6;if(sk.deb)s+=4;if(sk.shape)s+=dmg*.3;
+    if(sk.tg.endsWith('All'))s+=targetsFor(u,sk).length*dmg*.5;
+    return s;
+  }
+  return 0;
+}
+async function autoUnit(u){
+  sel=u;setInfo(u);
+  const ox=u.x,oy=u.y;
+  const cells=reach(u);
+  if(!cells.some(c=>c.x===ox&&c.y===oy))cells.push({x:ox,y:oy,d:0});
+  const go=async(c)=>{u.x=c.x;u.y=c.y;placeTok(u);if(c.x!==ox||c.y!==oy)await sleep(320)};
+  // 救出を最優先
+  const cagedL=G.units.filter(o=>o.caged&&alive(o));
+  if(cagedL.length){
+    let rb=null;
+    for(const c of cells){u.x=c.x;u.y=c.y;const cg=adjacentCaged(u);if(cg&&(!rb||c.d<rb.c.d))rb={c,cg}}
+    u.x=ox;u.y=oy;
+    if(rb){await go(rb.c);await rescue(u,rb.cg);return}
+  }
+  const opts=[{...u.basic,tg:'enemy',c:0,basic:true},...(u.skills||[])];
+  let best=null;
+  for(const c of cells){
+    u.x=c.x;u.y=c.y;
+    for(const sk of opts){
+      if(u.wp<sk.c)continue;
+      const tg=targetsFor(u,sk);
+      if(!tg.length)continue;
+      const cand=sk.tg&&sk.tg.endsWith('All')?[tg[0]]:tg;
+      for(const t of cand){
+        let sc=autoScore(u,sk,t)-c.d*.1;
+        if((u.basic.r>1||sk.r>1)&&(sk.tg||'enemy').startsWith('enemy')){const ne=G.units.filter(e=>e.team==='e'&&alive(e)&&dist(e,u)<=2).length;sc-=ne*2}
+        if(!best||sc>best.sc)best={sc,c,sk,t};
+      }
+    }
+  }
+  u.x=ox;u.y=oy;
+  if(best&&best.sc>0){
+    await go(best.c);
+    if(best.sk.basic){pop(u.x,u.y,best.sk.n,'txt');await sleep(350);await hurt(u,best.t,best.sk.pow,best.sk.t)}
+    else await useSkill(u,best.sk,best.sk.tg.endsWith('All')?null:best.t);
+    pdone(u);return;
+  }
+  // 使える行動がなければ、敵(または牢)に近づく
+  const foes=G.units.filter(e=>(e.team==='e'&&alive(e))||(e.caged&&alive(e)));
+  if(foes.length){
+    let bc=null;
+    for(const c of cells){
+      const dm=Math.min(...foes.map(e=>Math.abs(e.x-c.x)+Math.abs(e.y-c.y)));
+      const want=u.basic.r>1?u.basic.r:1;
+      const sc=Math.abs(dm-want)*10+c.d*.1;
+      if(!bc||sc<bc.sc)bc={sc,c};
+    }
+    await go(bc.c);
+  }
+  pdone(u);
+}
+async function autoTurn(){
+  if(!AUTO.on||AUTO.run||!G||G.over||G.enemyTurn||!G.active||G.tutorial)return;
+  AUTO.run=true;busy=true;clearSel();setInfo(null);
+  try{
+    for(const u of G.units.filter(x=>x.team==='p'&&alive(x)&&!x.done&&!x.caged&&!x.npc)){
+      if(!AUTO.on||G.over)break;
+      if(!alive(u)||u.done)continue;
+      await autoUnit(u);
+      if(checkEnd())break;
+      await sleep(200);
+    }
+  }catch(e){console.error(e)}
+  AUTO.run=false;busy=false;
+  if(G.over)return;
+  sel=null;mode='idle';hl('',[]);setInfo(null);
+  if(G.units.filter(x=>x.team==='p'&&alive(x)&&!x.done&&!x.caged&&!x.npc).length===0||AUTO.on)endPlayerTurn();
+}
+function setAutoBtn(){const b=$('#autoBtn');b.textContent='観戦モード:'+(AUTO.on?'ON':'OFF');b.classList.toggle('on',AUTO.on)}
+$('#autoBtn').onclick=()=>{
+  if(!G||G.over||G.tutorial)return;
+  AUTO.on=!AUTO.on;setAutoBtn();
+  if(AUTO.on&&!busy&&!G.enemyTurn&&G.active){clearSel();autoTurn()}
+};
+function hideAutoIfTut(){const b=$('#autoBtn');if(b)b.style.visibility=(G&&G.tutorial)?'hidden':'visible'}
 
 /* ---------- Enemy turn ---------- */
 async function endPlayerTurn(){
@@ -911,6 +1012,7 @@ async function endPlayerTurn(){
   $('#turnInfo').textContent='ターン'+G.turn+' 味方';$('#endTurn').classList.remove('hidden');
   if(G.tutorial){tut=0;refreshHint()}
   setInfo(null);
+  if(AUTO.on&&!G.tutorial)setTimeout(autoTurn,700);
 }
 function checkEnd(){
   if(G.over)return true;
@@ -934,7 +1036,8 @@ function runBattle(def){
     playBgm(pickBgm(def.bgm));
     if(def.tutorial){tut=0;refreshHint()}else setHint(def.hint||null);
     if(def.intro)await say(def.intro);
-    G.active=true;
+    G.active=true;setAutoBtn();hideAutoIfTut();
+    if(AUTO.on&&!G.tutorial)setTimeout(autoTurn,700);
   });
 }
 
