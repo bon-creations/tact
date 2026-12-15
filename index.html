@@ -1075,11 +1075,13 @@ function settingsScreen(){
 }
 applyIcon(getIcon());
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+function contFrom(){const p=getProg();return p<=0?-1:({1:1,2:2,3:3,4:4,5:5,6:7,7:8,8:9,9:10,10:11})[p]||-1}
 function titleScreen(){
   showScreen(`<div style="font-size:13px;color:#9aa6cf;letter-spacing:.3em">BON CREATIONS / メガリスシリーズ</div>
   <h1>戦略の<br>メガリス</h1>
   ${(()=>{const L=['oko','niko','hyoe','mogu','nemu','tere','niji'].filter(k=>getJoin().includes(k));const h=L.length>=6?62:(L.length>=3?80:110);return `<div class="party"><img src="${IMG.ginny}" style="height:${h+20}px">${L.map(k=>`<img src="${IMG[k]}" style="height:${h}px">`).join('')}</div>`})()}
-  <button class="big" id="startBtn">はじめる</button>
+  ${contFrom()>0?`<button class="big" id="contBtn">つづきから<small style="display:block;font-size:11px;opacity:.75;font-weight:400">${(STAGES[contFrom()]||{}).t||''}</small></button>`:''}
+  <button class="big${contFrom()>0?' sec':''}" id="startBtn">はじめる</button>
   ${getProg()>=1?'<button class="big sec" id="stBtn">ステージ選択</button>':''}
   <button class="big sec" id="howBtn">遊び方</button>
   <button class="big sec" id="galBtn">BGM鑑賞</button>
@@ -1088,6 +1090,7 @@ function titleScreen(){
   <div class="note">♪ 音が出ます。スマホはマナーモードにご注意<br>数値・セリフ・敵は仮のものです</div>
   <div class="copy">© BON CREATIONS</div>`);
   $('#startBtn').onclick=()=>{curBgm=null;playBgm('title');runGame()};
+  if($('#contBtn'))$('#contBtn').onclick=()=>{curBgm=null;playBgm('title');runGame(contFrom())};
   $('#galBtn').onclick=galleryScreen;
   $('#seBtn').onclick=settingsScreen;
   $('#howBtn').onclick=()=>howtoScreen();
