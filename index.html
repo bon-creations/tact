@@ -614,8 +614,56 @@ function pop(x,y,txt,cls){
 /* ---------- 戦闘演出 ---------- */
 const EL_FX={'水':'water','炎':'fire','樹':'wood','石':'stone','獣':'beast','音':'sound','星':'star'};
 let AC=null;
+/* ---------- 効果音ラボ SE・ジニーボイス(ファイル再生。ファイルが無ければ従来の合成SEにもどる) ---------- */
+const SEFILES={ /* キー: [フォルダ/ファイル名, 同キー連続再生の最小間隔ms, 音量] */
+ slash:['SE/battle/sword_slash.mp3',70,.8],hit:['SE/battle/hit.mp3',70,.8],hitbig:['SE/battle/hit_big.mp3',90,.9],bow:['SE/battle/bow_shoot.mp3',70,.8],kill:['SE/battle/enemy_defeat.mp3',150,.9],
+ magic:['SE/magic/magic_cast.mp3',90,.7],fire:['SE/magic/magic_fire.mp3',90,.7],water:['SE/magic/magic_water.mp3',90,.7],wood:['SE/magic/magic_wood.mp3',90,.7],stone:['SE/magic/magic_stone.mp3',90,.8],beast:['SE/magic/magic_beast.mp3',90,.8],sound:['SE/magic/magic_sound.mp3',90,.7],star:['SE/magic/magic_star.mp3',90,.6],
+ heal:['SE/magic/magic_heal.mp3',120,.7],cure:['SE/magic/magic_status_cure.mp3',120,.7],buff:['SE/magic/magic_buff.mp3',120,.7],
+ victory:['SE/system/battle_victory.mp3',800,.8],defeat:['SE/system/battle_defeat.mp3',800,.8],levelup:['SE/system/level_up.mp3',800,.8],
+ confirm:['SE/system/menu_confirm.mp3',60,.6],cancel:['SE/system/menu_cancel.mp3',60,.6],cursor:['SE/system/menu_cursor.mp3',50,.5],menuopen:['SE/system/menu_open.mp3',150,.6]
+};
+const VOFILES={ /* ジニーちゃん(効果音ラボ「アプリ・音声案内(元気な女の子)」音枝優日): [ファイル名, クールダウンms] */
+ title:['VOICE/jinny/jinny_title.mp3',0],start:['VOICE/jinny/jinny_start.mp3',0],load:['VOICE/jinny/jinny_load.mp3',0],battle:['VOICE/jinny/jinny_battle.mp3',40000],
+ win:['VOICE/jinny/jinny_victory.mp3',0],lose:['VOICE/jinny/jinny_defeat.mp3',0],levelup:['VOICE/jinny/jinny_levelup.mp3',0],save:['VOICE/jinny/jinny_save.mp3',30000],bye:['VOICE/jinny/jinny_ending.mp3',0]
+};
+let voOn=true,seVol=1,voVol=1;
+try{voOn=localStorage.getItem('tact_vo')!=='off';const a=parseFloat(localStorage.getItem('tact_sevol')),b=parseFloat(localStorage.getItem('tact_vovol'));if(a>=0&&a<=1)seVol=a;if(b>=0&&b<=1)voVol=b}catch(e){}
+const SND={se:{},vo:{},lastSe:{},lastVo:{},voCur:null,live:0};
+function sndLoad(tbl,store){
+  for(const k in tbl){
+    try{const a=new Audio();a.preload='auto';const st=store[k]={a,ok:null};
+      a.addEventListener('canplaythrough',()=>{st.ok=true},{once:true});
+      a.addEventListener('error',()=>{st.ok=false},{once:true});
+      a.src=tbl[k][0];a.load()}catch(e){}
+  }
+}
+function sndInit(){if(sndInit.done)return;sndInit.done=true;sndLoad(SEFILES,SND.se);sndLoad(VOFILES,SND.vo)}
+function playSeFile(k){ /* ファイルで鳴らせたらtrue。無い・読めないときはfalseを返して合成SEにもどす */
+  const st=SND.se[k];if(!st||st.ok!==true)return false;
+  const now=Date.now();if(now-(SND.lastSe[k]||0)<SEFILES[k][1])return true; /* 同じ音の連打は間引く */
+  if(SND.live>=6)return true; /* 同時再生の上限 */
+  SND.lastSe[k]=now;
+  try{const c=st.a.cloneNode();c.volume=Math.min(1,SEFILES[k][2]*seVol);SND.live++;
+    const done=()=>{SND.live=Math.max(0,SND.live-1)};c.addEventListener('ended',done,{once:true});c.addEventListener('error',done,{once:true});
+    const p=c.play();if(p&&p.catch)p.catch(done)}catch(e){SND.live=Math.max(0,SND.live-1)}
+  return true;
+}
+function voice(k){ /* ジニーちゃんのボイス。ONのときだけ。1つずつ鳴らし、重ならない */
+  if(!voOn||voVol<=0)return;
+  const st=SND.vo[k];if(!st||st.ok!==true)return;
+  const now=Date.now(),cd=VOFILES[k][1];if(cd&&now-(SND.lastVo[k]||0)<cd)return;
+  try{if(SND.voCur){SND.voCur.pause();SND.voCur=null}
+    const c=st.a.cloneNode();c.volume=voVol;SND.lastVo[k]=now;SND.voCur=c;
+    c.addEventListener('ended',()=>{if(SND.voCur===c)SND.voCur=null},{once:true});
+    const p=c.play();if(p&&p.catch)p.catch(()=>{if(SND.voCur===c)SND.voCur=null})}catch(e){}
+}
+function se(k){ /* システム音など、合成音のもどり先がないSE */
+  if(!seOn)return;sndInit();playSeFile(k);
+}
 function sfx(k){
   if(!seOn)return;
+  sndInit();if(playSeFile(k))return;
+  k=({cure:'heal',bow:'slash',hitbig:'hit'})[k]||k;
   try{
     AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
     const t=AC.currentTime,out=AC.createGain();out.gain.value=.5;out.connect(AC.destination);
@@ -680,7 +728,7 @@ async function hurt(att,tgt,pow,type,hits=1,el,ign=0,noC=false){
     const big=d>=14,dead=tgt.hp<=0;
     lunge(att,tgt);await sleep(90);
     const ek=EL_FX[el];
-    if(ek){sfx(ek);fxAt('e-'+ek,tgt.x,tgt.y)}else{sfx(type==='mag'?'magic':(big?'hit':'slash'));fxAt(type==='mag'?'burst':(big?'impact':'slash'),tgt.x,tgt.y)}
+    if(ek){sfx(ek);fxAt('e-'+ek,tgt.x,tgt.y)}else{sfx(type==='mag'?'magic':(type==='phys'&&att.basic&&att.basic.r>1&&!big?'bow':(big?'hitbig':'slash')));fxAt(type==='mag'?'burst':(big?'impact':'slash'),tgt.x,tgt.y)}
     flash(tgt);pop(tgt.x,tgt.y,d,big?'big':'');if(big||dead)shake(dead?2:1);placeTok(tgt);await sleep(hits>1?260:350);
     if(tgt.buf.counter&&!noC&&alive(tgt)&&alive(att)&&dist(att,tgt)<=1){pop(tgt.x,tgt.y,'反撃','txt');await sleep(200);await hurt(tgt,att,.8,'phys',1,undefined,0,true)}
   }
@@ -735,7 +783,7 @@ async function useSkill(u,sk,target){
     for(const t of tg){t.hp=Math.max(1,Math.round(t.maxhp*.3));t.buf={};t.done=false;sfx('heal');fxAt('heal',t.x,t.y);pop(t.x,t.y,'復活！','heal');placeTok(t)}
     await sleep(500);
   }else if(sk.t==='cure'){
-    for(const t of tg){for(const k of ['sleep','bind','freeze','burn','poison','bleed'])delete t.buf[k];sfx('heal');fxAt('heal',t.x,t.y);pop(t.x,t.y,'状態回復','heal')}
+    for(const t of tg){for(const k of ['sleep','bind','freeze','burn','poison','bleed'])delete t.buf[k];sfx('cure');fxAt('heal',t.x,t.y);pop(t.x,t.y,'状態回復','heal')}
     await sleep(450);
   }else if(sk.t==='buff'){
     for(const t of tg){{const ek=EL_FX[sk.el];if(ek){sfx(ek);fxAt('e-'+ek,t.x,t.y)}else{sfx('buff');fxAt('buff',t.x,t.y)}}
@@ -781,7 +829,7 @@ function refreshHint(){
   setHint('【チュートリアル】'+m[tut]);
 }
 function clearSel(){sel=null;mode='idle';pendingSkill=null;hl('',[]);setMenu([]);hideSkills();$('#endTurn').classList.remove('hidden')}
-function selectUnit(u){
+function selectUnit(u){se("cursor");
   sel=u;prevPos={x:u.x,y:u.y};mode='move';
   const r=reach(u);hl('mv',r.map(c=>[c.x,c.y]).concat([[u.x,u.y,'sel']]));
   setInfo(u);setMenu([{t:'キャンセル',cls:'sub',f:()=>{clearSel();setInfo(null)}}]);
@@ -1020,8 +1068,8 @@ async function endPlayerTurn(){
 }
 function checkEnd(){
   if(G.over)return true;
-  if(!alive(G.ginny)){G.over=true;G.resolve('lose');return true}
-  if(!G.units.some(u=>u.team==='e'&&alive(u))){G.over=true;G.resolve('win');return true}
+  if(!alive(G.ginny)){G.over=true;se('defeat');voice('lose');G.resolve('lose');return true}
+  if(!G.units.some(u=>u.team==='e'&&alive(u))){G.over=true;se('victory');voice('win');G.resolve('win');return true}
   return false;
 }
 
@@ -1040,7 +1088,7 @@ function runBattle(def){
     playBgm(pickBgm(def.bgm));
     if(def.tutorial){tut=0;refreshHint()}else setHint(def.hint||null);
     if(def.intro)await say(def.intro);
-    G.active=true;setAutoBtn();hideAutoIfTut();
+    G.active=true;setAutoBtn();hideAutoIfTut();if(!G.tutorial)voice('battle');
     if(AUTO.on&&!G.tutorial)setTimeout(autoTurn,700);
   });
 }
@@ -1064,6 +1112,10 @@ function settingsScreen(){
   <div class="note" style="margin-top:10px">えらんだあと、ホーム画面に追加(インストール)すると<br>そのアイコンになるよ。すでに追加ずみなら、<br>いちど削除して、追加しなおしてね。<br><br>・iPhone：Safariの共有ボタン →「ホーム画面に追加」<br>・Android：Chromeのメニュー →「ホーム画面に追加／アプリをインストール」<br>・PC(Chrome・Brave・Edge)：下のボタン、またはアドレスバー右端のインストールアイコン</div>
   <div class="note" id="diag" style="margin-top:8px;font-size:11px;opacity:.8">しらべ中…</div>
   <button class="big sec${instEv?'':' hidden'}" id="instBtn">アプリとしてインストール(Chrome・Brave・Edge)</button>
+  <div class="note" style="margin-top:12px;font-weight:700">おとの せってい</div>
+  <div class="note" style="display:flex;align-items:center;gap:8px;justify-content:center">SE音量 <input type="range" id="seVolR" min="0" max="100" value="${Math.round(seVol*100)}" style="width:150px"></div>
+  <div class="note" style="display:flex;align-items:center;gap:8px;justify-content:center">ボイス音量 <input type="range" id="voVolR" min="0" max="100" value="${Math.round(voVol*100)}" style="width:130px"></div>
+  <button class="big sec" id="voBtn">ジニーのボイス:${voOn?'ON':'OFF'}</button>
   <button class="big" id="seBack">もどる</button>`);
   (async()=>{const L=[];
     L.push('https: '+(location.protocol==='https:'||location.hostname==='localhost'?'OK':'NG('+location.protocol+')'));
@@ -1076,6 +1128,11 @@ function settingsScreen(){
   $('#screen').classList.add('scr-scroll');
   document.querySelectorAll('.icb').forEach(b=>b.onclick=()=>{try{localStorage.setItem('tact_icon',b.dataset.k)}catch(e){}applyIcon(b.dataset.k);document.querySelectorAll('.icb').forEach(x=>x.classList.toggle('on',x===b))});
   $('#seBack').onclick=titleScreen;
+  $('#seVolR').oninput=e=>{seVol=e.target.value/100;try{localStorage.setItem('tact_sevol',seVol)}catch(_){}};
+  $('#seVolR').onchange=()=>{sndInit();playSeFile('confirm')||sfx('hit')};
+  $('#voVolR').oninput=e=>{voVol=e.target.value/100;try{localStorage.setItem('tact_vovol',voVol)}catch(_){}};
+  $('#voVolR').onchange=()=>{sndInit();const t=SND.lastVo.title;SND.lastVo.title=0;voice('title');SND.lastVo.title=t};
+  $('#voBtn').onclick=()=>{voOn=!voOn;try{localStorage.setItem('tact_vo',voOn?'on':'off')}catch(_){}$('#voBtn').textContent='ジニーのボイス:'+(voOn?'ON':'OFF')};
 }
 applyIcon(getIcon());
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -1093,8 +1150,8 @@ function titleScreen(){
   <div class="note">『弾幕のメガリス』を遊んでからね。<br>小説「夢のつづき、ボンダイルへ」も読んでね。</div>
   <div class="note">♪ 音が出ます。スマホはマナーモードにご注意<br>数値・セリフ・敵は仮のものです</div>
   <div class="copy">© BON CREATIONS</div>`);
-  $('#startBtn').onclick=()=>{curBgm=null;playBgm('title');runGame()};
-  if($('#contBtn'))$('#contBtn').onclick=()=>{curBgm=null;playBgm('title');runGame(contFrom())};
+  $('#startBtn').onclick=()=>{se('confirm');voice('start');curBgm=null;playBgm('title');runGame()};
+  if($('#contBtn'))$('#contBtn').onclick=()=>{se('confirm');voice('load');curBgm=null;playBgm('title');runGame(contFrom())};
   $('#galBtn').onclick=galleryScreen;
   $('#seBtn').onclick=settingsScreen;
   $('#howBtn').onclick=()=>howtoScreen();
@@ -1162,6 +1219,7 @@ async function fight(def,after){
     AL[k].exp+=3;
     while(AL[k].n<10&&AL[k].exp>=ALLY_THR[AL[k].n-3]){got.push([nm[k],ALLY_ORDER[k][AL[k].n]]);AL[k].n++}
   }
+  if(got.length){se('levelup');voice('levelup')}
   if(got.length)await say(got.map(([w,n])=>['',w+'は「'+n+'」を覚えた！\n(戦いで経験を積んだ)']));
 }
 const TH_PLAZA=['#6a6552','#756f5a'],TH_CAVE=['#3a3530','#443e38'];
@@ -1171,7 +1229,7 @@ function getJoin(){try{let a=JSON.parse(localStorage.getItem('tact_join')||'[]')
 function getProg(){try{
   if(localStorage.getItem('tact_prog_v')!=='2'){const o=+localStorage.getItem('tact_prog')||0;localStorage.setItem('tact_prog',o>=3?5:o>=2?4:o);localStorage.setItem('tact_prog_v','2')}
   return +localStorage.getItem('tact_prog')||0}catch(e){return 0}}
-function setProg(n){try{if(n>getProg())localStorage.setItem('tact_prog',n)}catch(e){}}
+function setProg(n){try{if(n>getProg()){localStorage.setItem('tact_prog',n);if(n>1)voice('save')}}catch(e){}}
 async function runGame(from=0){
   gExp=0;gLearned=3;for(const k of Object.keys(joined))delete joined[k];
   for(const k of Object.keys(AL)){AL[k].exp=0;AL[k].n=3}
@@ -1317,6 +1375,7 @@ async function runGame(from=0){
   await stageTere();}
   setProg(10);
   await stageNiji();
+  voice('bye');
   playBgm('title');setHint(null);clearScreen();titleScreen();
 }
 const STAGES=[
@@ -1697,6 +1756,15 @@ async function stageNiji(){
     ['','― おわり ―'],
   ]);
 }
+/* 画面操作のSE・初回タップでタイトルボイス */
+let _firstTap=false;
+document.addEventListener('pointerdown',()=>{sndInit();if(!_firstTap){_firstTap=true;if(document.querySelector('#startBtn')&&!document.querySelector('#screen').classList.contains('hidden'))setTimeout(()=>voice('title'),80)}},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('#menu button,#skills button,#pauseBtn');if(!b)return;
+  if(b.id==='pauseBtn'){se('menuopen');return}
+  const cancel=b.classList.contains('sub')||/^(キャンセル|もどる|移動やりなおし)$/.test((b.textContent||'').trim());
+  se(cancel?'cancel':'confirm');
+},true);
 async function stageHyoe(){
   await say([['','岩山の洞窟に着いた。奥から、かすかな震え声が聞こえる。']]);
   await fight({
