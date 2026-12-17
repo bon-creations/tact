@@ -289,7 +289,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 
 /* ---------- BGM ---------- */
-let bgmOn=true,seOn=true,curBgm=null,audios={},fadeTimers=[];\ntry{seOn=localStorage.getItem('tact_se')!=='off'}catch(e){}\nfunction updateSeButton(){const b=$('#seToggle');if(b)b.textContent=seOn?'SE ON':'SE OFF'}
+let bgmOn=true,seOn=true,curBgm=null,audios={},fadeTimers=[];
+try{seOn=localStorage.getItem('tact_se')!=='off'}catch(e){}
+function updateSeButton(){const b=$('#seToggle');if(b)b.textContent=seOn?'SE ON':'SE OFF'}
 function getAudio(k){if(!audios[k]){const a=new Audio(BGM[k]);a.loop=true;a.preload='auto';a.volume=0;audios[k]=a}return audios[k]}
 function fade(a,to,ms,done){clearInterval(a._iv);const from=a.volume,t0=performance.now();a._iv=setInterval(()=>{const p=Math.min(1,(performance.now()-t0)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p>=1){clearInterval(a._iv);done&&done()}},40)}
 /* エリアごとのBGMランダム(ファイルが無い曲は候補から外れる)。救出戦は固定 */
@@ -326,7 +328,9 @@ function playBgm(k,gal){
   if(!k||!bgmOn)return;
   try{const a=getAudio(k);clearInterval(a._iv);if(a.paused)a.currentTime=0;a.volume=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});fade(a,.55,800)}catch(e){}
 }
-$('#seToggle').onclick=()=>{seOn=!seOn;try{localStorage.setItem('tact_se',seOn?'on':'off')}catch(e){}updateSeButton()};\nupdateSeButton();\n$('#bgmBtn').onclick=()=>{
+$('#seToggle').onclick=()=>{seOn=!seOn;try{localStorage.setItem('tact_se',seOn?'on':'off')}catch(e){}updateSeButton()};
+updateSeButton();
+$('#bgmBtn').onclick=()=>{
   bgmOn=!bgmOn;$('#bgmBtn').textContent=bgmOn?'♪ON':'♪OFF';
   if(!curBgm)return;const a=getAudio(curBgm);
   if(bgmOn){try{const p=a.play();p&&p.catch&&p.catch(()=>{});fade(a,.55,400)}catch(e){}}else{fade(a,0,300,()=>a.pause())}
